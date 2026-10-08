@@ -266,9 +266,14 @@ public:
     ++carto::rc_ptr_trick::refCount( *a0 );
     // if rc was already >= 1, then counting is active, like in the factory
     // case: ownership should transfer to python
-    sipTransferBack( a0Wrapper );
+    if( carto::rc_ptr_trick::refCount( *a0 ) >= 2 )
+    {
+      sipTransferBack( a0Wrapper );
 #ifdef PYAIMS_DEBUG_RC
     std::cout << "forced pyowned: " << sipIsOwnedByPython( (sipSimpleWrapper *) a0Wrapper ) << std::endl;
+#endif
+    }
+#ifdef PYAIMS_DEBUG_RC
     std::cout << "inc rc: " << carto::rc_ptr_trick::refCount( *a0 )
       << std::endl;
 #endif
