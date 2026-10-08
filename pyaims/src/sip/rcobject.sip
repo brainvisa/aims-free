@@ -242,22 +242,36 @@ public:
     << carto::rc_ptr_trick::refCount( *a0 ) << ", pyowned: "
     << sipIsOwnedByPython( (sipSimpleWrapper *) a0Wrapper ) << std::endl;
 #endif
-  /* in sip > 6.10 sipIsOwnedByPython() returns false if the object is the
+  /* in sip > 6.10 sipIsOwnedByPython() returns false even if the object is the
      return value of a Factory function, and sets its ownership later.
      This new behavior breaks the former test sipIsOwnedByPython(...)
-     so we now increase the RC uncondiotionally even if it's 0 and not owned
-     by python. So we need to figure it out at destruction time. */
-/*  if( sipIsOwnedByPython( (sipSimpleWrapper *) a0Wrapper )
-      || carto::rc_ptr_trick::refCount( *a0 ) > 0 )
-  { */
+     so we now increase the RC unconditionally even if it's 0 and not owned
+     by python. So we need to figure it out at destruction time.
+     If the rc count is not 0, then we know ref-counting is active: we take
+     ownership of the object (python) and handle it in _releaseRC().
+     If the rc count is 0, we don't know yet if it is a new object (factory)
+     which python will be owner, or if it is a C++ owned object without ref
+     counting.
+     - factory: the ownership will be changed by sip (but after the
+       constructor) to python
+     - non-rc C++ owned object: we leave ownership to C++
+     so in both cases, when rc == 0, we don't change ownership.
+
+     At destruction time, we decrement the rc. If the count gets to 0:
+     - if ownership is python, then we destroy the C++ object
+     - if not, we assume it's a non-rc C++ owned object.
+  */
+
     // increase C++ ref counter to avoid destruction by C++
     ++carto::rc_ptr_trick::refCount( *a0 );
-    PyObject_SetAttrString( a0Wrapper, "_cpp_rcptr", PyLong_FromLong( 1 ) );
+    // if rc was already >= 1, then counting is active, like in the factory
+    // case: ownership should transfer to python
+    sipTransferBack( a0Wrapper );
 #ifdef PYAIMS_DEBUG_RC
+    std::cout << "forced pyowned: " << sipIsOwnedByPython( (sipSimpleWrapper *) a0Wrapper ) << std::endl;
     std::cout << "inc rc: " << carto::rc_ptr_trick::refCount( *a0 )
       << std::endl;
 #endif
-  // }
 %End
 
   Aims_hash_t __hash__() const;
@@ -278,64 +292,49 @@ public:
     = carto::rc_ptr_trick::refCount( *a0 );
   if( rc > 0 )
   {
-    if( PyObject_HasAttrString( a0Wrapper, "_cpp_rcptr" ) )
+#ifdef PYAIMS_DEBUG_RC
+    std::cout << "has _cpp_ptr\n";
+#endif
+    --rc;
+#ifdef PYAIMS_DEBUG_RC
+    std::cout << "dec rc: " << rc << std::endl;
+#endif
+    /* we now increment the RC in setupRC() even if the object is not pyowned
+        so it can drop to 0 and still being used in C++ as a non-counted
+        object. So in this case we prevent destruction. */
+    if( rc == 0 && sipIsOwnedByPython( (sipSimpleWrapper *) a0Wrapper ) )
     {
 #ifdef PYAIMS_DEBUG_RC
-      std::cout << "has _cpp_ptr\n";
+      std::cout << "zero count - destruction by python\n";
 #endif
-      --rc;
-#ifdef PYAIMS_DEBUG_RC
-      std::cout << "dec rc: " << rc << std::endl;
-#endif
-      /* we now increment the RC in setupRC() even if the object is not pyowned
-         so it can drop to 0 and still being used in C++ as a non-counted
-         object. So in this case we prevent destruction. */
-      if( rc == 0 && sipIsOwnedByPython( (sipSimpleWrapper *) a0Wrapper ) )
-      {
-#ifdef PYAIMS_DEBUG_RC
-        std::cout << "zero count - destruction by python\n";
-#endif
-        // can' call delete a0 because RCObject has no virtual destructor
-        // but leave the destruction job to python
-        sipTransferBack( a0Wrapper );
-        // here C++ doesn't own an instance anymore since rc==0
-        // and _cpp_ptr is set, so ownership has once been set to python
-      }
-      else
-      {
-#ifdef PYAIMS_DEBUG_RC
-        std::cout << "transfer ownership to C++\n";
-#endif
-        // give ownership to C++ to avoid destruction by python now
-        sipTransferTo( a0Wrapper, 0 );
-        // and leave a marker
-#if PY_VERSION_HEX >= 0x03000000
-        PyObject_SetAttrString( a0Wrapper, "_dontdel", PyLong_FromLong( 1 ) );
-#else
-        PyObject_SetAttrString( a0Wrapper, "_dontdel", PyInt_FromLong( 1 ) );
-#endif
-      }
+      // can't call delete a0 because RCObject has no virtual destructor
+      // but leave the destruction job to python
+      sipTransferBack( a0Wrapper );
+      // here C++ doesn't own an instance anymore since rc==0
+      // and _cpp_ptr is set, so ownership has once been set to python
     }
-#ifdef PYAIMS_DEBUG_RC
     else
-      std::cout << "no _cpp_ptr\n";
+    {
+#ifdef PYAIMS_DEBUG_RC
+      std::cout << "transfer ownership to C++\n";
 #endif
+      // give ownership to C++ to avoid destruction by python now
+      sipTransferTo( a0Wrapper, 0 );
+      // and leave a marker
+      PyObject_SetAttrString( a0Wrapper, "_dontdel", PyLong_FromLong( 1 ) );
+    }
   }
   else if( sipIsOwnedByPython( (sipSimpleWrapper *) a0Wrapper ) )
   {
     // this situation should not happen, it is caused after forced
     // destruction in C++ layer
 #ifdef PYAIMS_DEBUG_RC
-      std::cout << "refcount <= 0, the RCObject is probably already deleted. Transfer ownership to C++\n";
+    std::cout << "refcount <= 0, the RCObject is probably already deleted. Transfer ownership to C++\n";
 #endif
-      // give ownership to C++ to avoid re-destruction by python
-      sipTransferTo( a0Wrapper, 0 );
-      // and leave a marker
-#if PY_VERSION_HEX >= 0x03000000
-      PyObject_SetAttrString( a0Wrapper, "_dontdel", PyLong_FromLong( 1 ) );
-#else
-      PyObject_SetAttrString( a0Wrapper, "_dontdel", PyInt_FromLong( 1 ) );
-#endif
+    // give ownership to C++ to avoid re-destruction by python
+    sipTransferTo( a0Wrapper, 0 );
+    // and leave a marker
+    PyObject_SetAttrString( a0Wrapper, "_dontdel", PyLong_FromLong( 1 ) );
   }
 %End
 
