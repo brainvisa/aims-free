@@ -143,7 +143,9 @@ def diff_headers(reference_header, test_header):
 
 def diff_volumes(reference_volume, test_volume,
                  min_value=None, max_value=None):
-    if reference_volume == test_volume:
+    # Ideally we would test for equality with == but some volumes compare equal
+    # even though their size or their data differs
+    if reference_volume is test_volume:
         return False
 
     reference_arr = numpy.asarray(reference_volume)
