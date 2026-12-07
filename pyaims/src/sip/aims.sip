@@ -397,6 +397,7 @@ typedef rc_ptr_AimsTimeSurface_4_VOID rc_ptr_AimsTimeSurface_4;
 %Include rcptr_Volume_POINT3DF.sip
 
 %Include volume_operators.sip
+%Include volumeutil.sip
 
 // %Include reader_Volume_BOOL.sip
 %Include reader_Volume_U8.sip
@@ -664,5 +665,73 @@ typedef rc_ptr_AimsTimeSurface_4_VOID rc_ptr_AimsTimeSurface_4;
 
 %Include fill.sip
 %Include referential.sip
+
+%Include volumeutil_DOUBLE_DOUBLE.sip
+%Include volumeutil_DOUBLE_FLOAT.sip
+%Include volumeutil_DOUBLE_S16.sip
+%Include volumeutil_DOUBLE_S32.sip
+%Include volumeutil_DOUBLE_U16.sip
+%Include volumeutil_DOUBLE_U32.sip
+%Include volumeutil_DOUBLE_U8.sip
+%Include volumeutil_DOUBLE_BOOL.sip
+%Include volumeutil_FLOAT_DOUBLE.sip
+%Include volumeutil_FLOAT_FLOAT.sip
+%Include volumeutil_FLOAT_S16.sip
+%Include volumeutil_FLOAT_S32.sip
+%Include volumeutil_FLOAT_U16.sip
+%Include volumeutil_FLOAT_U32.sip
+%Include volumeutil_FLOAT_U8.sip
+%Include volumeutil_FLOAT_BOOL.sip
+%Include volumeutil_RGBA_RGBA.sip
+%Include volumeutil_RGB_RGB.sip
+%Include volumeutil_HSV_HSV.sip
+%Include volumeutil_S16_DOUBLE.sip
+%Include volumeutil_S16_FLOAT.sip
+%Include volumeutil_S16_S16.sip
+%Include volumeutil_S16_S32.sip
+%Include volumeutil_S16_U16.sip
+%Include volumeutil_S16_U32.sip
+%Include volumeutil_S16_U8.sip
+%Include volumeutil_S16_BOOL.sip
+%Include volumeutil_S32_DOUBLE.sip
+%Include volumeutil_S32_FLOAT.sip
+%Include volumeutil_S32_S16.sip
+%Include volumeutil_S32_S32.sip
+%Include volumeutil_S32_U16.sip
+%Include volumeutil_S32_U32.sip
+%Include volumeutil_S32_U8.sip
+%Include volumeutil_S32_BOOL.sip
+%Include volumeutil_U16_DOUBLE.sip
+%Include volumeutil_U16_FLOAT.sip
+%Include volumeutil_U16_S16.sip
+%Include volumeutil_U16_S32.sip
+%Include volumeutil_U16_U16.sip
+%Include volumeutil_U16_U32.sip
+%Include volumeutil_U16_U8.sip
+%Include volumeutil_U16_BOOL.sip
+%Include volumeutil_U32_DOUBLE.sip
+%Include volumeutil_U32_FLOAT.sip
+%Include volumeutil_U32_S16.sip
+%Include volumeutil_U32_S32.sip
+%Include volumeutil_U32_U16.sip
+%Include volumeutil_U32_U32.sip
+%Include volumeutil_U32_U8.sip
+%Include volumeutil_U32_BOOL.sip
+%Include volumeutil_U8_DOUBLE.sip
+%Include volumeutil_U8_FLOAT.sip
+%Include volumeutil_U8_S16.sip
+%Include volumeutil_U8_S32.sip
+%Include volumeutil_U8_U16.sip
+%Include volumeutil_U8_U32.sip
+%Include volumeutil_U8_U8.sip
+%Include volumeutil_U8_BOOL.sip
+%Include volumeutil_BOOL_DOUBLE.sip
+%Include volumeutil_BOOL_FLOAT.sip
+%Include volumeutil_BOOL_S16.sip
+%Include volumeutil_BOOL_S32.sip
+%Include volumeutil_BOOL_U16.sip
+%Include volumeutil_BOOL_U32.sip
+%Include volumeutil_BOOL_U8.sip
+%Include volumeutil_BOOL_BOOL.sip
 
 %End

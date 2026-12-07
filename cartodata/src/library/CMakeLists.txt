@@ -40,6 +40,7 @@ set ( _sources
       io/volumeutilio.cc
       transformation/referential.cc
       volume/volume.cc
+      volume/volumeutil.cc
       volume/volume_vector.cc
       wip/roi/siteIterator.cc
       wip/roi/roi.cc
