@@ -1,12 +1,19 @@
 # Changelog
 
-## [6.0.21] 2026-09-09
+## [6.0.21] 2026-12-08
 
 ### Added
 
 - Test class and tests for python/C++ reference counters bindings
 - aims.rc_ptr() function supports type search to find a correct C++ rc_ptr type matching the object to wrap
 - allow to read .npy tables with a .minf metadata file, in order to read tham as buckets, or textures.
+- Basic (and probably still incomplete) support for .trx tractography format
+- C++/Python new functions carto::isSammeHeader() and carto::isSameVolume()
+
+### Changed
+
+- Bundles readers have been reworked and support modularized readers
+- Volume operator == (in both C++ and python) now checks sizes and throws an exception if they don't match. Comparison operators now behave like numpy. In Python, bool(Volume) also behaves like numpy and throws an exception in most cases.
 
 
 ## [6.0.20] 2026-08-06
