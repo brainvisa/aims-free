@@ -678,8 +678,7 @@ protected:
 
       soma::DataSourceInfo check( soma::DataSourceInfo dsi,
                             carto::Object options = carto::none(),
-                            int passbegin = 1, int passend = 3 )
-          throw ( carto::io_error, std::exception );
+                            int passbegin = 1, int passend = 3 );
 %Docstring
       check(dsi, options=aims.carto.none(), passbegin=1, passend=3)
 
@@ -728,8 +727,7 @@ protected:
       error message from the last check
 %End
 
-      void launchException()
-          throw ( carto::io_error, std::exception );
+      void launchException();
 %Docstring
       raise the read exception which was most probably the cause of a check() failure
 %End

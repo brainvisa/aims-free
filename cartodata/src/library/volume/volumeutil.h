@@ -92,6 +92,12 @@ namespace carto
     applyTowards( const Volume<T> & vol1, const U & cst2, Volume<OUTP> & dst, BinaryFunction func );
     /// @}
 
+    template <typename OUTP>
+    struct never_abort
+    {
+      bool operator()( const OUTP & ) const { return false; }
+    };
+
     /// Accumulation over a volume
     ///
     /// The result is equivalent to
@@ -105,10 +111,24 @@ namespace carto
     /// - Calling it with function \c plus performs a sum over the volume
     /// - Calling it with function \c select_min returns its minimum value
     /// @{
-    template <typename OUTP, typename T, typename BinaryFunction>
-    OUTP accumulate( const Volume<T> & vol, BinaryFunction func, OUTP initial );
-    template <typename OUTP, typename T, typename BinaryFunction>
-    OUTP accumulate( const rc_ptr<Volume<T> > & vol, BinaryFunction func, OUTP initial );
+    template <typename OUTP, typename T, typename BinaryFunction,
+              typename AbortFunction = never_abort<OUTP> >
+    OUTP accumulate( const Volume<T> & vol, BinaryFunction func, OUTP initial,
+                     AbortFunction abortFunc = AbortFunction() );
+    template <typename OUTP, typename T, typename BinaryFunction,
+              typename AbortFunction = never_abort<OUTP> >
+    OUTP accumulate( const rc_ptr<Volume<T> > & vol, BinaryFunction func,
+                     OUTP initial, AbortFunction abortFunc = AbortFunction() );
+    template <typename OUTP, typename T, typename U, typename TertiaryFunction,
+              typename AbortFunction = never_abort<OUTP> >
+    OUTP accumulate( const Volume<T> & vol, const Volume<U> & other,
+                     TertiaryFunction func, OUTP initial,
+                    AbortFunction abortFunc = AbortFunction() );
+    template <typename OUTP, typename T, typename U, typename TertiaryFunction,
+              typename AbortFunction = never_abort<OUTP> >
+    OUTP accumulate( const rc_ptr<Volume<T> > & vol, const rc_ptr<U> & other,
+                     TertiaryFunction func, OUTP initial,
+                     AbortFunction abortFunc = AbortFunction() );
     /// @}
 
   } // namespace volumeutil
@@ -383,9 +403,9 @@ namespace carto
   /// @}
 
 
-  template<typename T>
+  template<typename T, typename U>
   inline
-  bool isSameVolumeSize( const Volume<T> & v1, const Volume<T> & v2 )
+  bool isSameVolumeSize( const Volume<T> & v1, const Volume<U> & v2 )
   {
     std::vector<int> dim1 = v1.getSize();
     std::vector<int> dim2 = v2.getSize();
@@ -404,12 +424,70 @@ namespace carto
   }
 
 
-  template<typename T>
+  template<typename T, typename U>
   inline
   bool isSameVolumeSize( const rc_ptr<Volume<T> > & v1,
-                         const rc_ptr<Volume<T> > & v2 )
+                         const rc_ptr<Volume<U> > & v2 )
   {
     return isSameVolumeSize( *v1, *v2 );
+  }
+
+
+  bool isSameHeader( const GenericObject & h1, const GenericObject & h2,
+                     const std::set<std::string> & filtered_props = {} );
+
+  inline
+  bool isSameHeader( const Object h1, const Object h2,
+                     const std::set<std::string> & filtered_props = {} )
+  {
+    return isSameHeader( *h1, *h2 );
+  }
+
+  inline
+  bool isSameHeader( const PropertySet & h1, const PropertySet & h2,
+                     const std::set<std::string> & filtered_props = {} )
+  {
+    return isSameHeader( Object::reference(h1), Object::reference(h2) );
+  }
+
+
+  template <typename T, typename U>
+  inline
+  bool _all_eq( bool initial, const T & x, const U & y )
+  {
+    return initial && ( x == y );
+  }
+
+  inline
+  bool _not_all_true( bool initial )
+  {
+    return not initial;
+  }
+
+
+  template <typename T, typename U>
+  inline
+  bool isSameVolume( const Volume<T> & v1, const Volume<U> & v2 )
+  {
+    if( !isSameHeader( v1.header(), v2.header() ) )
+      return false;
+    try
+    {
+      return volumeutil::accumulate( v1, v2, _all_eq<T, U>, true,
+                                     _not_all_true );
+    }
+    catch( ... )
+    {
+    }
+    return false;
+  }
+
+  template <typename T, typename U>
+  inline
+  bool isSameVolume( const rc_ptr<Volume<T> > & v1,
+                     const rc_ptr<Volume<U> > & v2 )
+  {
+    return isSameVolume( *v1, *v2 );
   }
 
 
@@ -777,14 +855,16 @@ namespace carto
 
     //--- Volume: accumulate -------------------------------------------------
 
-    template <typename OUTP, typename T, typename BinaryFunction>
+    template <typename OUTP, typename T, typename BinaryFunction,
+              typename AbortFunction>
     inline
-    OUTP accumulate( const Volume<T> & vol, BinaryFunction func, OUTP initial )
+    OUTP accumulate( const Volume<T> & vol, BinaryFunction func, OUTP initial,
+                     AbortFunction abortFunc )
     {
       carto::const_line_NDIterator<T> it( &vol.at( 0 ), vol.getSize(),
                                           vol.getStrides() );
       const T *p, *pp;
-      for( ; !it.ended(); ++it )
+      for( ; !it.ended() && !abortFunc(initial); ++it )
       {
         p = &*it;
         for( pp=p + it.line_length(); p!=pp; it.inc_line_ptr( p ) )
@@ -795,11 +875,91 @@ namespace carto
 
     //--- VolumeRef: accumulate ----------------------------------------------
 
-    template <typename OUTP, typename T, typename BinaryFunction>
+    template <typename OUTP, typename T, typename BinaryFunction,
+              typename AbortFunction>
     inline
-    OUTP accumulate( const rc_ptr<Volume<T> > & vol, BinaryFunction func, OUTP initial )
+    OUTP accumulate( const rc_ptr<Volume<T> > & vol, BinaryFunction func,
+                     OUTP initial, AbortFunction abortFunc )
     {
-      return accumulate<OUTP, T, BinaryFunction>( *vol, func, initial );
+      return accumulate( *vol, func, initial, abortFunc );
+    }
+
+    template <typename OUTP, typename T, typename U, typename TertiaryFunction,
+              typename AbortFunction>
+    inline
+    OUTP accumulate( const Volume<T> & vol, const Volume<U> & other,
+                     TertiaryFunction func, OUTP initial,
+                     AbortFunction abortFunc )
+    {
+      std::vector<int> size = minSize( vol.getSize(), other.getSize() );
+      if( !sameSize( vol.getSize(), other.getSize() ) )
+      {
+        // build views
+        std::vector<int> pos( size.size(), 0 );
+        carto::rc_ptr<Volume<T> > invvol(
+          const_cast<carto::Volume<T> *>( &vol ) );
+        carto::VolumeRef<T> invol( invvol, pos, size );
+        carto::rc_ptr<Volume<U> > vvol(
+          const_cast<carto::Volume<U> *>( &other ) );
+        carto::VolumeRef<U> vol2( vvol, pos, size );
+
+        // accumulate on views of the same size
+        carto::const_line_NDIterator<T> it( &invol.at( 0 ), size,
+                                            invol.getStrides() );
+        carto::const_line_NDIterator<U> it2( &vol2.at( 0 ), size,
+                                             vol2.getStrides() );
+        const T *p, *pp;
+        const U *q, *qq;
+        bool abort = false;
+        for( ; !it.ended() && !abort; ++it, ++it2 )
+        {
+          p = &*it;
+          q = &*it2;
+          for( pp=p + it.line_length();
+               p!=pp && !(abort = abortFunc(initial));
+               it.inc_line_ptr( p ), it2.inc_line_ptr( q ) )
+            initial = func( initial, *p, *q );
+        }
+
+        // release views and restore refcount on initial volumes
+        invol.reset( 0 );
+        invvol.release();
+        vol2.reset( 0 );
+        vvol.release();
+        return initial;
+      }
+
+      carto::const_line_NDIterator<T> it( &vol.at( 0 ), size,
+                                          vol.getStrides() );
+      carto::const_line_NDIterator<U> it2( &other.at( 0 ), size,
+                                           other.getStrides() );
+      const T *p, *pp;
+      const U *q, *qq;
+      size_t n = 0;
+      bool abort = false;
+      for( ; !it.ended() && !abort; ++it, ++it2 )
+      {
+        p = &*it;
+        q = &*it2;
+        for( pp=p + it.line_length();
+             p!=pp && !(abort = abortFunc(initial));
+             it.inc_line_ptr( p ), it2.inc_line_ptr( q ), ++n )
+          initial = func( initial, *p, *q );
+      }
+      return initial;
+    }
+
+    //--- VolumeRef: accumulate ----------------------------------------------
+
+    template <typename OUTP, typename T, typename U, typename TertiaryFunction,
+              typename AbortFunction>
+    inline
+    OUTP accumulate( const rc_ptr<Volume<T> > & vol,
+                     const rc_ptr<Volume<U> > & other,
+                     TertiaryFunction func, OUTP initial,
+                     AbortFunction abortFunc )
+    {
+      return accumulate( *vol, *other, func, initial, abortFunc );
     }
 
   } // namespace volumeutil
@@ -1171,7 +1331,8 @@ namespace carto
   inline
   bool all( const Volume<T> & vol )
   {
-    return volumeutil::accumulate( vol, volumeutil::logical_and<bool,T>(), true );
+    return volumeutil::accumulate( vol, volumeutil::logical_and<bool,T>(),
+                                   true );
   }
 
   template <typename T>

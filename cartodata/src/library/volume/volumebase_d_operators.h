@@ -423,6 +423,8 @@ namespace carto {
   inline
   carto::Volume<bool> operator== ( const carto::Volume<T> & vol, const carto::Volume<U> & other )
   {
+    if( !carto::isSameVolumeSize( vol, other ) )
+      throw std::runtime_error( "volume sizes mismatch" );
     carto::Volume<bool> output = carto::copyStructure<bool, T>( vol );
     return carto::volumeutil::applyTowards( vol, other, output, carto::volumeutil::equal_to<T,U>() );
   }
@@ -431,6 +433,8 @@ namespace carto {
   inline
   carto::Volume<bool> operator!= ( const carto::Volume<T> & vol, const carto::Volume<U> & other )
   {
+    if( !carto::isSameVolumeSize( vol, other ) )
+      throw std::runtime_error( "volume sizes mismatch" );
     carto::Volume<bool> output = carto::copyStructure<bool, T>( vol );
     return carto::volumeutil::applyTowards( vol, other, output, carto::volumeutil::not_equal_to<T,U>() );
   }
@@ -439,6 +443,8 @@ namespace carto {
   inline
   carto::Volume<bool> operator>= ( const carto::Volume<T> & vol, const carto::Volume<U> & other )
   {
+    if( !carto::isSameVolumeSize( vol, other ) )
+      throw std::runtime_error( "volume sizes mismatch" );
     carto::Volume<bool> output = carto::copyStructure<bool, T>( vol );
     return carto::volumeutil::applyTowards( vol, other, output, carto::volumeutil::greater_equal<T,U>() );
   }
@@ -447,6 +453,8 @@ namespace carto {
   inline
   carto::Volume<bool> operator<= ( const carto::Volume<T> & vol, const carto::Volume<U> & other )
   {
+    if( !carto::isSameVolumeSize( vol, other ) )
+      throw std::runtime_error( "volume sizes mismatch" );
     carto::Volume<bool> output = carto::copyStructure<bool, T>( vol );
     return carto::volumeutil::applyTowards( vol, other, output, carto::volumeutil::less_equal<T,U>() );
   }
@@ -455,6 +463,8 @@ namespace carto {
   inline
   carto::Volume<bool> operator>  ( const carto::Volume<T> & vol, const carto::Volume<U> & other )
   {
+    if( !carto::isSameVolumeSize( vol, other ) )
+      throw std::runtime_error( "volume sizes mismatch" );
     carto::Volume<bool> output = carto::copyStructure<bool, T>( vol );
     return carto::volumeutil::applyTowards( vol, other, output, carto::volumeutil::greater<T,U>() );
   }
@@ -463,6 +473,8 @@ namespace carto {
   inline
   carto::Volume<bool> operator<  ( const carto::Volume<T> & vol, const carto::Volume<U> & other )
   {
+    if( !carto::isSameVolumeSize( vol, other ) )
+      throw std::runtime_error( "volume sizes mismatch" );
     carto::Volume<bool> output = carto::copyStructure<bool, T>( vol );
     return carto::volumeutil::applyTowards( vol, other, output, carto::volumeutil::less<T,U>() );
   }

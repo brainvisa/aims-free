@@ -357,6 +357,7 @@ todo = {'system': ['Void'],
         'lightresampler': basetypes + ['cfloat', 'cdouble', 'Point3df'],
         'replacer': ['short', 'unsigned short', 'int', 'unsigned', 'float'],
         'masscenter': numtypes,
+        'volumeutil': matrix,
         }
 
 if sip.SIP_VERSION >= 0x04130d:
