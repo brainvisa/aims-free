@@ -733,5 +733,6 @@ typedef rc_ptr_AimsTimeSurface_4_VOID rc_ptr_AimsTimeSurface_4;
 %Include volumeutil_BOOL_U32.sip
 %Include volumeutil_BOOL_U8.sip
 %Include volumeutil_BOOL_BOOL.sip
+%Include volumeutil_POINT3DF_POINT3DF.sip
 
 %End
