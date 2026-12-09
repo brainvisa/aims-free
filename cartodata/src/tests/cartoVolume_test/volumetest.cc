@@ -228,6 +228,7 @@ int main( int /*argc*/, const char** /*argv*/ )
   cout << "-- Test " << ntest++ << ": volume copy --" << endl;
   carto::Volume<int16_t> first( 5, 5, 5 );
   carto::Volume<int16_t> second( 3, 3, 3 );
+  second.fill( 24 );
   first = second;
   int sizex = 0, sizey = 0, sizez = 0;
   first.header().getProperty("sizeX", sizex );
@@ -241,6 +242,22 @@ int main( int /*argc*/, const char** /*argv*/ )
     result = EXIT_FAILURE;
   }
   cout << endl;
+  bool vol_eq = isSameVolume( first, second );
+  cout << "same vols (true): " << vol_eq << endl;
+  if( !vol_eq )
+  {
+    cerr << "*** error in copied data ***" << endl;
+    result = EXIT_FAILURE;
+  }
+  second.at( 1, 1, 1 ) = 17;
+  cout << "comp " << first.at(2, 2, 2 ) << ", " << second.at( 2, 2, 2 ) << endl;
+  vol_eq = isSameVolume( first, second );
+  cout << "modified same vols (false): " << vol_eq << endl;
+  if( vol_eq )
+  {
+    cerr << "*** error in equality data test ***" << endl;
+    result = EXIT_FAILURE;
+  }
 
   cout << "-- Test " << ntest++ << ": regular volume: vol1 ( 10, 10, 10 ) --"
        << endl;

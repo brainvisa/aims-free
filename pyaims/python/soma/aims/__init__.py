@@ -109,6 +109,7 @@ import sys
 import numbers
 import inspect
 import importlib
+import numpy
 
 
 __docformat__ = 'restructuredtext en'
@@ -955,6 +956,10 @@ def _vol_setstate(self, state):
     numpy.asarray(self)[:] = state[1][:]
 
 
+def __vol_bool__(self):
+    return bool(self.np)
+
+
 # scan classes and modify some of them
 def __fixsipclasses__(classes):
     '''Fix some classes methods which Sip doesn't correctly bind'''
@@ -1024,6 +1029,7 @@ def __fixsipclasses__(classes):
                 # volume pickling
                 y.__getstate__ = __fixsipclasses__._vol_getstate
                 y.__setstate__ = __fixsipclasses__._vol_setstate
+                y.__bool__ = __fixsipclasses__.__vol_bool__
                 y.shape = property(lambda self: numpy.asarray(self).shape,
                                    None, None)
 
@@ -1135,6 +1141,7 @@ __fixsipclasses__.__vol_pow__ = __vol_pow__
 __fixsipclasses__.__vol_ipow__ = __vol_ipow__
 __fixsipclasses__.__vol_floordiv__ = __vol_floordiv__
 __fixsipclasses__.__vol_ifloordiv__ = __vol_ifloordiv__
+__fixsipclasses__.__vol_bool__ = __vol_bool__
 del newiter, newnext, objiter, objnext, proxygetattr, proxylen
 del proxygetitem, proxysetitem, proxystr, proxynonzero
 del rcptr_getAttributeNames
@@ -1142,6 +1149,7 @@ del __getitem_vec__, __setitem_vec__, __operator_overload__, __Volume_astype__
 del proxyget
 del _vol_getstate, _vol_setstate
 del __vol_pow__, __vol_ipow__, __vol_floordiv__, __vol_ifloordiv__
+del __vol_bool__
 
 __fixsipclasses__(list(globals().items()) + list(carto.__dict__.items())
                   + list(soma.__dict__.items()) )
