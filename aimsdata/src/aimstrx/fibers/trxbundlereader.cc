@@ -40,6 +40,7 @@
 
 #include <aims/fibers/trxbundlereader.h>
 // #include <aims/transformation/affinetransformation3d.h>
+#include <aims/resampling/standardreferentials.h>
 #include <trx/trx.h>
 
 using namespace aims;
@@ -85,6 +86,29 @@ Object TrxBundleReader::readHeader()
     }
     hdr->setProperty( "bundles", groups );
     hdr->setProperty( "curve3d_count", counts );
+
+    const trx::json& h = trx.header;
+
+    try
+    {
+      // VOXEL_TO_RASMM : tableau 4x4
+      vector<float> tr;
+      for( const auto& row : h["VOXEL_TO_RASMM"].array_items() )
+      {
+        for (const auto& v : row.array_items())
+          tr.push_back( v.number_value() );
+      }
+      vector<vector<float> > trl = { tr };
+      vector<string> refs = {
+        StandardReferentials::commonScannerBasedReferential() };
+      hdr->setProperty( "transformations", trl );
+      hdr->setProperty( "referentials", refs );
+
+    }
+    catch( exception & e )
+    {
+      cout << "trx exception reading VOXEL_TO_RASMM: " << e.what() << endl;
+    }
 
     trx.close();;
     return hdr;
