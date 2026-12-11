@@ -242,3 +242,69 @@ def cmp(ref_file, test_file, skip_suffixes=None, graph_max_label_diff=0,
         # aims cannot read them: use the standard filecmp
         pass
     return filecmp.cmp(ref_file, test_file)
+
+
+def set_referentials(file_to_change, mapping):
+    '''
+    Rename the referentials name.
+    '''
+    volume = aims.read(file_to_change)
+    header = volume.header()
+
+    referentials = list(header.get("referentials", []))
+    new_referentials = [mapping.get(ref, ref)
+                        for ref in referentials]
+
+    # print(f"\nFile : {file_to_change}")
+    # for old_ref, new_ref in zip(referentials, new_referentials):
+    #     if old_ref != new_ref:
+    #         print(f"{old_ref} -> {new_ref}")
+    header["referentials"] = new_referentials
+    aims.write(volume, file_to_change)
+
+
+def set_referentials_to_scannerbased(file_to_change):
+    '''
+    Replace 'Coordinates aligned to another file or to anatomical truth'
+    default SPM referential name by 'Scanner-based anatomical coordinates'.
+    '''
+    mapping = {"Coordinates aligned to another file or to anatomical truth":
+               "Scanner-based anatomical coordinates"}
+
+    set_referentials(file_to_change, mapping)
+
+
+def set_referentials_to_mni(file_to_change):
+    '''
+    Replace 'Coordinates aligned to another file or to anatomical truth'
+    default SPM/CAT referential name by 'Talairach-MNI templates-SPM'.
+    '''
+    mapping = {"Coordinates aligned to another file or to anatomical truth":
+               "Talairach-MNI template-SPM"}
+    # ou "MNI 152 normalized coordinates" ?
+
+    set_referentials(file_to_change, mapping)
+
+
+def set_referentials_as_input(file_to_change, ref_file):
+    '''
+    Replace the referentials name according to the referentials of a reference file.
+    '''
+    volume_ref = aims.read(ref_file)
+    header_ref = volume_ref.header()
+    volume_ftc = aims.read(file_to_change)
+    header_ftc = volume_ftc.header()
+
+    referentials_ref = list(header_ref.get("referentials", []))
+    transfos_ref = [trm.np for trm in header_ref.get("transformations", [])]
+    referantials_ftc = list(header_ftc.get("referentials", []))
+    transfos_ftc = [trm.np for trm in header_ftc.get("transformations", [])]
+
+    mapping = {tuple(transfo): ref
+               for ref, transfo, in zip(referentials_ref, transfos_ref)}
+
+    new_referentials = [mapping.get(tuple(transfo), ref_name)
+                        for ref_name, transfo in zip(referantials_ftc, transfos_ftc)]
+
+    header_ftc["referentials"] = new_referentials
+    aims.write(volume_ftc, file_to_change)
