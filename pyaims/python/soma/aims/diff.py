@@ -143,6 +143,9 @@ def diff_headers(reference_header, test_header):
 
 def diff_volumes(reference_volume, test_volume,
                  min_value=None, max_value=None):
+    if aims.carto.isSameVolume(reference_volume, test_volume):
+        return False
+
     reference_arr = numpy.asarray(reference_volume)
     test_arr = numpy.asarray(test_volume)
 
