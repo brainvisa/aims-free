@@ -1,13 +1,13 @@
 # Changelog
 
-## [6.0.21] 2026-12-08
+## [6.0.21] 2026-12-10
 
 ### Added
 
 - Test class and tests for python/C++ reference counters bindings
 - aims.rc_ptr() function supports type search to find a correct C++ rc_ptr type matching the object to wrap
 - allow to read .npy tables with a .minf metadata file, in order to read tham as buckets, or textures.
-- Basic (and probably still incomplete) support for .trx tractography format
+- Basic support for .trx tractography format
 - C++/Python new functions carto::isSammeHeader() and carto::isSameVolume()
 
 ### Changed
