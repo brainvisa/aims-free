@@ -357,7 +357,7 @@ todo = {'system': ['Void'],
         'lightresampler': basetypes + ['cfloat', 'cdouble', 'Point3df'],
         'replacer': ['short', 'unsigned short', 'int', 'unsigned', 'float'],
         'masscenter': numtypes,
-        'volumeutil': [(x, y) for y in numtypes] + [
+        'volumeutil': [(x, y) for x in numtypes for y in numtypes] + [
             ('AimsRGB', 'AimsRGB'), ('AimsRGBA', 'AimsRGBA'),
             ('AimsHSV', 'AimsHSV'), ('Point3df', 'Point3df')],
         }
