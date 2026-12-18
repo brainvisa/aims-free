@@ -116,7 +116,7 @@ public:
 
   void doit( const aims::AffineTransformation3d& transform,
              Volume_%Template1typecode% & output_data )
-    const throw(std::runtime_error) /ReleaseGIL/;
+    const /ReleaseGIL/;
 %Docstring
 doit(transform, output_data)
 
@@ -154,7 +154,7 @@ RuntimeError
                                          transform,
                                          int dimx, int dimy, int dimz,
                                          const Point3df & voxel_size )
-  const throw(std::runtime_error) /Factory, ReleaseGIL/;
+  const /Factory, ReleaseGIL/;
 %Docstring
 doit(transform, dimx, dimy, dimz, voxel_size)
 
